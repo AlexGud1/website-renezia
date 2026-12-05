@@ -78,7 +78,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (document.getElementById('user-rank')) document.getElementById('user-rank').innerText = data.rank;
         if (document.getElementById('user-position')) document.getElementById('user-position').innerText = data.position;
         if (document.getElementById('user-squad')) document.getElementById('user-squad').innerText = data.squad;
-        if (document.getElementById('user-euro')) document.getElementById('user-euro').innerText = "0 €"; 
+        if (document.getElementById('user-euro')) {
+            document.getElementById('user-euro').innerText = data.euro + " €";
+        }
         
         // --- АВАТАР ---
         if (document.getElementById('user-avatar')) {
