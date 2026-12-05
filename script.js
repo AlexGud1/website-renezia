@@ -166,7 +166,6 @@ document.addEventListener("DOMContentLoaded", () => {
     // 0. ЭКРАН ЗАГРУЗКИ (ВАШ СТАРЫЙ КОД)
     // ==========================================
     const loader = document.getElementById('loader');
-    if (loader) loader.style.display = 'none';
     const progressFill = document.getElementById('progress-fill');
     const loaderStatus = document.getElementById('loader-status');
     
