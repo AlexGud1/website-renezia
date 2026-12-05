@@ -3,51 +3,50 @@ document.addEventListener("DOMContentLoaded", () => {
     if (secretBtn) {
         secretBtn.classList.add('hidden');
     }
-// ==========================================
-// АВТОРИЗАЦИЯ И ЛИЧНЫЙ КАБИНЕТ
-// ==========================================
-document.addEventListener("DOMContentLoaded", () => {
+
     // ==========================================
-    // АВТОРИЗАЦИЯ И ЛИЧНЫЙ КАБИНЕТ
+    // АВТОРИЗАЦИЯ (ВСТАВИТЬ СЮДА)
     // ==========================================
     const API_URL = 'https://anaconda-botv2-31.onrender.com/api/verify'; 
-    // ВАЖНО: если Render спит, запрос может занять 10-20 секунд.
 
     const authScreen = document.getElementById('auth-screen');
     const loginBtn = document.getElementById('login-btn');
     const registerBtn = document.getElementById('register-btn');
     const errorText = document.getElementById('auth-error');
 
-    // Проверяем, есть ли сохранённый ID в браузере
+    // Проверяем, есть ли сохранённый ID
     const savedId = localStorage.getItem('user_id');
 
     if (savedId) {
-        // Если ID сохранён — пробуем войти автоматически
         attemptLogin(savedId);
     }
 
-    loginBtn.addEventListener('click', () => {
-        const id = document.getElementById('login-id').value.trim();
-        if (!id) {
-            errorText.innerText = "Введите Discord ID.";
-            return;
-        }
-        attemptLogin(id);
-    });
+    if (loginBtn) {
+        loginBtn.addEventListener('click', () => {
+            const id = document.getElementById('login-id').value.trim();
+            if (!id) {
+                errorText.innerText = "Введите Discord ID.";
+                return;
+            }
+            attemptLogin(id);
+        });
+    }
 
-    registerBtn.addEventListener('click', () => {
-        // Так как у нас нет паролей в этой версии, "регистрация" — это просто проверка ID
-        const id = document.getElementById('login-id').value.trim();
-        if (!id) {
-            errorText.innerText = "Введите Discord ID.";
-            return;
-        }
-        attemptLogin(id);
-    });
+    if (registerBtn) {
+        registerBtn.addEventListener('click', () => {
+            const id = document.getElementById('login-id').value.trim();
+            if (!id) {
+                errorText.innerText = "Введите Discord ID.";
+                return;
+            }
+            attemptLogin(id);
+        });
+    }
 
     function attemptLogin(id) {
+        if (!errorText) return;
         errorText.style.color = "#666";
-        errorText.innerText = "Проверка ID... Пожалуйста, подождите (бот может просыпаться).";
+        errorText.innerText = "Проверка ID... (бот может просыпаться, подождите)";
 
         fetch(`${API_URL}?id=${id}`)
             .then(r => r.json())
@@ -61,29 +60,29 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 // Успешный вход
                 localStorage.setItem('user_id', id);
-                authScreen.style.display = 'none';
+                if (authScreen) authScreen.style.display = 'none';
 
                 // Заполняем панель
                 updateDashboard(data);
             })
             .catch(err => {
                 errorText.style.color = "#ff5f56";
-                errorText.innerText = "Ошибка сети. Бот на Render, возможно, спит. Попробуйте через 15 секунд.";
+                errorText.innerText = "Ошибка сети. Бот на Render спит. Попробуйте через 15 сек.";
                 console.error(err);
             });
     }
 
     function updateDashboard(data) {
-        // Заполняем правую панель
         if (document.getElementById('user-name')) document.getElementById('user-name').innerText = data.name;
         if (document.getElementById('user-rank')) document.getElementById('user-rank').innerText = data.rank;
         if (document.getElementById('user-position')) document.getElementById('user-position').innerText = data.position;
         if (document.getElementById('user-squad')) document.getElementById('user-squad').innerText = data.squad;
-        
-        // Евро пока ставим заглушку (или можно тянуть из таблицы, если настроено)
         if (document.getElementById('user-euro')) document.getElementById('user-euro').innerText = "0 €"; 
     }
-    // 0. ЭКРАН ЗАГРУЗКИ
+
+    // ==========================================
+    // 0. ЭКРАН ЗАГРУЗКИ (ВАШ СТАРЫЙ КОД)
+    // ==========================================
     const loader = document.getElementById('loader');
     const progressFill = document.getElementById('progress-fill');
     const loaderStatus = document.getElementById('loader-status');
