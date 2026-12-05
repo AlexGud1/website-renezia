@@ -5,87 +5,118 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // ==========================================
-    // АВТОРИЗАЦИЯ (ВСТАВИТЬ СЮДА)
+    // АВТОРИЗАЦИЯ И ЛИЧНЫЙ КАБИНЕТ
     // ==========================================
-    const API_URL = 'https://anaconda-botv2-31.onrender.com/api/verify'; 
+    const BOT_API_URL = 'https://anaconda-botv2-31.onrender.com/api/verify'; 
+    const AUTH_API_URL = 'https://script.google.com/macros/s/ВАШ_ДЛИННЫЙ_ID/exec'; // <--- ВСТАВЬТЕ ССЫЛКУ ИЗ APPS SCRIPT
 
     const authScreen = document.getElementById('auth-screen');
     const loginBtn = document.getElementById('login-btn');
     const registerBtn = document.getElementById('register-btn');
     const errorText = document.getElementById('auth-error');
 
-    // Проверяем, есть ли сохранённый ID
-    const savedId = localStorage.getItem('user_id');
+    // При загрузке страницы всегда показываем экран входа (без авто-входа)
+    if (authScreen) authScreen.style.display = 'flex';
 
-    if (savedId) {
-        attemptLogin(savedId);
-    }
-
+    // Кнопка "Войти"
     if (loginBtn) {
         loginBtn.addEventListener('click', () => {
             const id = document.getElementById('login-id').value.trim();
-            if (!id) {
-                errorText.innerText = "Введите Discord ID.";
+            const pass = document.getElementById('login-pass').value.trim();
+            if (!id || !pass) {
+                errorText.innerText = "Введите ID и пароль.";
                 return;
             }
-            attemptLogin(id);
+            attemptLogin(id, pass);
         });
     }
 
+    // Кнопка "Зарегистрироваться"
     if (registerBtn) {
         registerBtn.addEventListener('click', () => {
             const id = document.getElementById('login-id').value.trim();
-            if (!id) {
-                errorText.innerText = "Введите Discord ID.";
+            const pass = document.getElementById('login-pass').value.trim();
+            if (!id || !pass) {
+                errorText.innerText = "Введите ID и пароль.";
                 return;
             }
-            attemptLogin(id);
+            
+            errorText.style.color = "#666";
+            errorText.innerText = "Регистрация...";
+
+            fetch(`${AUTH_API_URL}?action=register&id=${id}&pass=${encodeURIComponent(pass)}`)
+                .then(r => r.json())
+                .then(data => {
+                    if (data.error) {
+                        errorText.style.color = "#ff5f56";
+                        errorText.innerText = data.error;
+                    } else {
+                        errorText.style.color = "#27c93f";
+                        errorText.innerText = "Регистрация успешна! Теперь войдите.";
+                    }
+                })
+                .catch(err => {
+                    errorText.style.color = "#ff5f56";
+                    errorText.innerText = "Ошибка сети при регистрации.";
+                });
         });
     }
 
-    function attemptLogin(id) {
-        if (!errorText) return;
+    // Функция входа
+    function attemptLogin(id, pass) {
         errorText.style.color = "#666";
-        errorText.innerText = "Проверка ID... (бот может просыпаться, подождите)";
+        errorText.innerText = "Проверка пароля...";
 
-        fetch(`${API_URL}?id=${id}`)
+        // 1. Сначала проверяем пароль в Apps Script
+        fetch(`${AUTH_API_URL}?action=login&id=${id}&pass=${encodeURIComponent(pass)}`)
             .then(r => r.json())
-            .then(data => {
-                if (data.error) {
+            .then(authData => {
+                if (authData.error) {
                     errorText.style.color = "#ff5f56";
-                    errorText.innerText = data.error;
-                    localStorage.removeItem('user_id');
+                    errorText.innerText = authData.error;
                     return;
                 }
 
-                // Успешный вход
-                localStorage.setItem('user_id', id);
-                if (authScreen) authScreen.style.display = 'none';
+                // 2. Если пароль верный — запрашиваем данные у бота
+                errorText.innerText = "Загрузка данных...";
+                return fetch(`${BOT_API_URL}?id=${id}`);
+            })
+            .then(r => r ? r.json() : null)
+            .then(data => {
+                if (!data || data.error) {
+                    errorText.style.color = "#ff5f56";
+                    errorText.innerText = data ? data.error : "Ошибка загрузки данных.";
+                    return;
+                }
 
-                // Заполняем панель
+                // 3. Успех! Скрываем экран входа и заполняем панель
+                authScreen.style.display = 'none';
                 updateDashboard(data);
             })
             .catch(err => {
                 errorText.style.color = "#ff5f56";
-                errorText.innerText = "Ошибка сети. Бот на Render спит. Попробуйте через 15 сек.";
+                errorText.innerText = "Ошибка сети. Проверьте подключение.";
                 console.error(err);
             });
     }
 
+    // Обновление панели (оставляем как было)
     function updateDashboard(data) {
-        // Заполняем правую панель
         if (document.getElementById('user-name')) document.getElementById('user-name').innerText = data.name;
         if (document.getElementById('user-rank')) document.getElementById('user-rank').innerText = data.rank;
         if (document.getElementById('user-position')) document.getElementById('user-position').innerText = data.position;
         if (document.getElementById('user-squad')) document.getElementById('user-squad').innerText = data.squad;
-        if (document.getElementById('user-euro')) {
-            document.getElementById('user-euro').innerText = data.euro + " €";
-        }
-        
-        // --- АВАТАР ---
-        if (document.getElementById('user-avatar')) {
-            document.getElementById('user-avatar').src = data.avatar;
-        }
+        if (document.getElementById('user-euro')) document.getElementById('user-euro').innerText = (data.euro || 0) + " €";
+        if (document.getElementById('user-avatar')) document.getElementById('user-avatar').src = data.avatar;
+    }
+    // Кнопка выхода
+    const logoutBtn = document.getElementById('logout-btn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', () => {
+            // Просто перезагружаем страницу. Так как мы не сохраняем сессию,
+            // после перезагрузки снова появится экран входа.
+            location.reload();
+        });
     }
     // ==========================================
     // 0. ЭКРАН ЗАГРУЗКИ (ВАШ СТАРЫЙ КОД)
