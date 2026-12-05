@@ -92,6 +92,16 @@ document.addEventListener("DOMContentLoaded", () => {
                 // 3. Успех! Скрываем экран входа и заполняем панель
                 localStorage.setItem('user_id', id);
                 authScreen.style.display = 'none';
+                const loader = document.getElementById('loader');
+                if (loader) {
+                    loader.classList.remove('hidden'); // Показываем
+                    
+                    // Ждем 2 секунды, чтобы анимация проигралась, и скрываем
+                    setTimeout(() => {
+                        loader.classList.add('hidden');
+                        setTimeout(() => loader.remove(), 500); // Удаляем из DOM
+                    }, 2000);
+                }
                 startOnlinePing(); // Начинаем отправлять сигналы
                 updateDashboard(data);
             })
