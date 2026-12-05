@@ -94,6 +94,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 authScreen.style.display = 'none';
                 const loader = document.getElementById('loader');
                 if (loader) {
+                    loader.style.display = 'flex';
                     loader.classList.remove('hidden'); // Показываем
                     
                     // Ждем 2 секунды, чтобы анимация проигралась, и скрываем
@@ -166,6 +167,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // 0. ЭКРАН ЗАГРУЗКИ (ВАШ СТАРЫЙ КОД)
     // ==========================================
     const loader = document.getElementById('loader');
+    if (loader) loader.style.display = 'none';
     const progressFill = document.getElementById('progress-fill');
     const loaderStatus = document.getElementById('loader-status');
     
