@@ -743,14 +743,14 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // ==========================================
-    // ЖУРНАЛ ОПЕРАТИВНИКА
+    // ЖУРНАЛ ОПЕРАТИВНИКА (С ФИЛЬТРАМИ)
     // ==========================================
     const journalTab = document.querySelector('[data-target="journal"]');
     const journalList = document.getElementById('journal-list');
+    let allJournalEntries = []; // Хранилище для всех записей
 
     if (journalTab) {
         journalTab.addEventListener('click', () => {
-            // Загружаем журнал при открытии вкладки
             loadJournal();
         });
     }
@@ -759,9 +759,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!journalList) return;
         journalList.innerHTML = '<p style="color: #666;">Загрузка данных...</p>';
 
-        // Получаем ID из localStorage (сохраняется при входе)
         const userId = localStorage.getItem('user_id'); 
-        
         if (!userId) {
             journalList.innerHTML = '<p style="color: #ff5f56;">Ошибка: вы не авторизованы.</p>';
             return;
@@ -774,28 +772,59 @@ document.addEventListener("DOMContentLoaded", () => {
                     journalList.innerHTML = `<p style="color: #ff5f56;">Ошибка: ${data.error}</p>`;
                     return;
                 }
-
-                if (!data.journal || data.journal.length === 0) {
-                    journalList.innerHTML = '<p style="color: #666;">Журнал пуст. Вы ещё ничего не сделали.</p>';
-                    return;
-                }
-
-                // Формируем HTML из записей
-                let html = '';
-                data.journal.forEach(entry => {
-                    html += `
-                        <div style="padding: 10px; background: rgba(20, 10, 30, 0.5); border-left: 3px solid ${entry.color};">
-                            <span style="color: ${entry.color};">[${entry.date}]</span> ${entry.text}
-                        </div>
-                    `;
-                });
-                journalList.innerHTML = html;
+                // Сохраняем все записи
+                allJournalEntries = data.journal || [];
+                renderJournal(allJournalEntries); // Показываем всё по умолчанию
             })
             .catch(err => {
                 journalList.innerHTML = '<p style="color: #ff5f56;">Ошибка сети при загрузке журнала.</p>';
                 console.error(err);
             });
     }
+
+    // Функция отрисовки (принимает отфильтрованный массив)
+    function renderJournal(entries) {
+        if (!journalList) return;
+        
+        if (entries.length === 0) {
+            journalList.innerHTML = '<p style="color: #666;">Записей нет.</p>';
+            return;
+        }
+
+        let html = '';
+        entries.forEach(entry => {
+            html += `
+                <div style="padding: 10px; background: rgba(20, 10, 30, 0.5); border-left: 3px solid ${entry.color};">
+                    <span style="color: ${entry.color};">[${entry.date}]</span> ${entry.text}
+                </div>
+            `;
+        });
+        journalList.innerHTML = html;
+    }
+
+    // --- ОБРАБОТЧИКИ ФИЛЬТРОВ ---
+    const filterButtons = document.querySelectorAll('[data-journal]');
+    
+    filterButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            // Визуальное выделение активной кнопки
+            filterButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const filterType = btn.getAttribute('data-journal');
+            let filtered = [];
+
+            if (filterType === 'all') {
+                filtered = allJournalEntries;
+            } else if (filterType === 'earnings') {
+                filtered = allJournalEntries.filter(e => e.type === 'earning');
+            } else if (filterType === 'punishments') {
+                filtered = allJournalEntries.filter(e => e.type === 'punishment');
+            }
+
+            renderJournal(filtered);
+        });
+    });
     // ==========================================
     // ЗАЯВКА НА ОТПУСК (ИЗ ЖУРНАЛА)
     // ==========================================
