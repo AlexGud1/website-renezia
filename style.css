@@ -596,3 +596,21 @@ body {
 .hidden {
     display: none !important;
 }
+
+/* Кнопка выхода */
+.logout-btn {
+    background: rgba(20, 10, 30, 0.8);
+    border: 1px solid #ff5f56; /* Красная рамка */
+    color: #ff5f56;
+    padding: 8px 15px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.8rem;
+    transition: 0.3s;
+    z-index: 100;
+}
+
+.logout-btn:hover { 
+    background: rgba(255, 95, 86, 0.2); 
+    box-shadow: 0 0 10px #ff5f56; 
+}
