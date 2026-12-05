@@ -736,4 +736,62 @@ document.addEventListener("DOMContentLoaded", () => {
         loadTrack(currentTrackIndex);
         musicTrack.play().catch(e => {});
     });
+
+    // ==========================================
+    // ЖУРНАЛ ОПЕРАТИВНИКА
+    // ==========================================
+    const journalTab = document.querySelector('[data-target="journal"]');
+    const journalList = document.getElementById('journal-list');
+
+    if (journalTab) {
+        journalTab.addEventListener('click', () => {
+            // Загружаем журнал при открытии вкладки
+            loadJournal();
+        });
+    }
+
+    function loadJournal() {
+        if (!journalList) return;
+        journalList.innerHTML = '<p style="color: #666;">Загрузка данных...</p>';
+
+        // Здесь мы делаем запрос к боту (или Apps Script), чтобы получить историю
+        // Пока используем заглушку (потом заменим на реальный API)
+        // Например: fetch(`https://anaconda-botv2-31.onrender.com/api/journal?id=${savedId}`)
+        
+        // ВРЕМЕННАЯ ЗАГЛУШКА (демонстрация)
+        setTimeout(() => {
+            journalList.innerHTML = `
+                <div style="padding: 10px; background: rgba(20, 10, 30, 0.5); border-left: 3px solid #27c93f;">
+                    <span style="color: #27c93f;">[05.12.2026]</span> Выполнен контракт "Скупщик" — <strong>+500 000 шек.</strong>
+                </div>
+                <div style="padding: 10px; background: rgba(20, 10, 30, 0.5); border-left: 3px solid #ff5f56;">
+                    <span style="color: #ff5f56;">[01.12.2026]</span> Получен Штраф 1 за невыполнение нормы.
+                </div>
+                <div style="padding: 10px; background: rgba(20, 10, 30, 0.5); border-left: 3px solid #a855f7;">
+                    <span style="color: #a855f7;">[30.11.2026]</span> Посещено мероприятие "Сходка".
+                </div>
+            `;
+        }, 500);
+    }
+    // ==========================================
+    // ЗАЯВКА НА ОТПУСК (ИЗ ЖУРНАЛА)
+    // ==========================================
+    const vacationBtn = document.getElementById('vacation-btn');
+    
+    if (vacationBtn) {
+        vacationBtn.addEventListener('click', () => {
+            // Простейший способ: спрашиваем причину и срок через prompt
+            const reason = prompt("Введите причину отпуска (например: болезнь, сессия):");
+            if (!reason) return;
+            
+            const days = prompt("На сколько дней отпуск? (от 1 до 14):");
+            if (!days) return;
+            
+            // Отправляем запрос на бота (нужно будет добавить эндпоинт /api/vacation_request)
+            // Пока заглушка (alert)
+            alert(`Заявка на отпуск отправлена!\nПричина: ${reason}\nСрок: ${days} дней.`);
+            
+            // TODO: Добавить fetch-запрос к боту, чтобы он создал сообщение в канале #рассмотрение-отпусков
+        });
+    }
 });

@@ -85,9 +85,11 @@
         <!-- 1. ЛЕВОЕ МЕНЮ -->
         <nav class="side-menu">
             <button class="menu-btn active" data-target="intro">СИСТЕМА</button>
+            <button class="menu-btn" data-target="journal">ЖУРНАЛ</button>
             <button class="menu-btn" data-target="lore">ЛОР И ИДЕОЛОГИЯ</button>
             <button class="menu-btn" data-target="archive">АРХИВ КОРПОРАЦИИ</button>
             <button class="menu-btn hidden" id="secret-tab-btn" data-target="secret">ПРОЕКТ X</button>
+
         </nav>
 
         <!-- 2. ЦЕНТРАЛЬНЫЙ ЭКРАН -->
@@ -154,6 +156,29 @@
                     <div id="archive-text-container"></div>
                 </div>
             </div>
+
+            <!-- Журнал оперативника -->
+            <div class="display-content hidden" id="journal">
+                <h2>ЖУРНАЛ ОПЕРАТИВНИКА</h2>
+                
+                <!-- Фильтры + Кнопка отпуска -->
+                <div style="margin-bottom: 15px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                    <button class="chapter-btn active" data-journal="all" style="width: auto; margin-bottom: 0;">ВСЁ</button>
+                    <button class="chapter-btn" data-journal="earnings" style="width: auto; margin-bottom: 0;">ЗАРАБОТОК</button>
+                    <button class="chapter-btn" data-journal="punishments" style="width: auto; margin-bottom: 0;">НАКАЗАНИЯ</button>
+                    
+                    <!-- Кнопка отпуска -->
+                    <button id="vacation-btn" style="margin-left: auto; background: rgba(20, 10, 30, 0.8); border: 1px solid #a855f7; color: #a855f7; padding: 8px 15px; cursor: pointer; font-family: inherit; font-size: 0.9rem; transition: 0.3s;">
+                        🏖️ ВЗЯТЬ ОТПУСК
+                    </button>
+                </div>
+
+                <!-- Список записей -->
+                <div id="journal-list" style="display: flex; flex-direction: column; gap: 10px;">
+                    <p style="color: #666;">Загрузка данных...</p>
+                </div>
+            </div>
+
             <!-- Секретная вкладка -->
             <div class="display-content hidden" id="secret">
                 <h2 style="color: #ff5f56;">ПРОЕКТ X: ЧАДО</h2>
