@@ -94,10 +94,18 @@
             <!-- Система -->
             <div class="display-content" id="intro">
                 <h2>СИСТЕМА ЗАПУЩЕНА</h2>
+                
+                <!-- ЛОГ + СТРОКА ВВОДА ВНУТРИ -->
                 <div class="system-log" id="system-log-container">
                     > Подключение к терминалу "Anaconda"...<br>
                     > Загрузка архивов корпорации "Renezia"...<br>
                     > Доступ разрешен. Уровень допуска: <span class="highlight">Омега</span>.
+                    
+                    <!-- Строка ввода теперь ВНУТРИ лога -->
+                    <div id="terminal-input-area">
+                        <span class="prompt">></span>
+                        <input type="text" id="terminal-input" autocomplete="off" placeholder="Введите команду (help)...">
+                    </div>
                 </div>
                 
                 <!-- Кнопка запуска игры Сапер -->
@@ -107,12 +115,6 @@
                 <div id="mines-game-area" class="hidden">
                     <p id="mines-status" style="color: #a855f7; margin-bottom: 10px;">Статус: Сканирование...</p>
                     <div id="mines-grid"></div>
-                </div>
-
-                <!-- Строка ввода для Терминального квеста (ОДНА, без hidden) -->
-                <div id="terminal-input-area" style="margin-top: 20px;">
-                    <span class="prompt">></span>
-                    <input type="text" id="terminal-input" autocomplete="off" placeholder="Введите команду (help)...">
                 </div>
             </div>
             <!-- Лор -->
