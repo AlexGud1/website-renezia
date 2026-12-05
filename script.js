@@ -73,13 +73,18 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function updateDashboard(data) {
+        // Заполняем правую панель
         if (document.getElementById('user-name')) document.getElementById('user-name').innerText = data.name;
         if (document.getElementById('user-rank')) document.getElementById('user-rank').innerText = data.rank;
         if (document.getElementById('user-position')) document.getElementById('user-position').innerText = data.position;
         if (document.getElementById('user-squad')) document.getElementById('user-squad').innerText = data.squad;
         if (document.getElementById('user-euro')) document.getElementById('user-euro').innerText = "0 €"; 
+        
+        // --- АВАТАР ---
+        if (document.getElementById('user-avatar')) {
+            document.getElementById('user-avatar').src = data.avatar;
+        }
     }
-
     // ==========================================
     // 0. ЭКРАН ЗАГРУЗКИ (ВАШ СТАРЫЙ КОД)
     // ==========================================
