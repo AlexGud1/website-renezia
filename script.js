@@ -92,6 +92,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 // 3. Успех! Скрываем экран входа и заполняем панель
                 localStorage.setItem('user_id', id);
                 authScreen.style.display = 'none';
+                startOnlinePing(); // Начинаем отправлять сигналы
                 updateDashboard(data);
             })
             .catch(err => {
@@ -119,6 +120,38 @@ document.addEventListener("DOMContentLoaded", () => {
             location.reload();
         });
     }
+    // ==========================================
+    // ОНЛАЙН НА САЙТЕ
+    // ==========================================
+    let onlineInterval = null;
+
+    function startOnlinePing() {
+        const userId = localStorage.getItem('user_id');
+        if (!userId) return;
+
+        // Отправляем сигнал "я здесь" каждые 30 секунд
+        const ping = () => {
+            fetch(`${AUTH_API_URL}?action=ping&id=${userId}`).catch(() => {});
+        };
+        
+        ping(); // Сразу при входе
+        onlineInterval = setInterval(ping, 30000);
+    }
+
+    function fetchOnlineCount() {
+        fetch(`${AUTH_API_URL}?action=online`)
+            .then(r => r.json())
+            .then(data => {
+                if (document.getElementById('site-online')) {
+                    document.getElementById('site-online').innerText = data.count || 0;
+                }
+            })
+            .catch(() => {});
+    }
+    
+    setInterval(fetchOnlineCount, 30000);
+    fetchOnlineCount(); // Сразу при загрузке
+
     // ==========================================
     // 0. ЭКРАН ЗАГРУЗКИ (ВАШ СТАРЫЙ КОД)
     // ==========================================
