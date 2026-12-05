@@ -808,19 +808,27 @@ document.addEventListener("DOMContentLoaded", () => {
             
             const days = prompt("На сколько дней отпуск? (1-14):");
             if (!days) return;
-            
+
+            // Получаем ID пользователя из localStorage
+            const userId = localStorage.getItem('user_id');
+            if (!userId) {
+                alert("Ошибка: вы не авторизованы.");
+                return;
+            }
+
             // Отправляем запрос боту
-            fetch(`https://anaconda-botv2-31.onrender.com/api/vacation_request?id=${savedId}&reason=${encodeURIComponent(reason)}&days=${days}`)
+            fetch(`https://anaconda-botv2-31.onrender.com/api/vacation_request?id=${userId}&reason=${encodeURIComponent(reason)}&days=${days}`)
                 .then(r => r.json())
                 .then(data => {
                     if (data.error) {
-                        alert("Ошибка: " + data.error);
+                        alert("❌ Ошибка: " + data.error);
                     } else {
                         alert("✅ Заявка на отпуск отправлена офицерам!");
                     }
                 })
                 .catch(err => {
-                    alert("Ошибка сети. Попробуйте позже.");
+                    alert("❌ Ошибка сети. Бот на Render спит или недоступен.");
+                    console.error(err);
                 });
         });
     }
