@@ -89,22 +89,15 @@ document.addEventListener("DOMContentLoaded", () => {
                     return;
                 }
 
-                // 3. Успех! Скрываем экран входа и заполняем панель
+                // 3. Успех! Скрываем экран входа
                 localStorage.setItem('user_id', id);
                 authScreen.style.display = 'none';
-                const loader = document.getElementById('loader');
-                if (loader) {
-                    loader.style.display = 'flex';
-                    loader.classList.remove('hidden'); // Показываем
-                    
-                    // Ждем 2 секунды, чтобы анимация проигралась, и скрываем
-                    setTimeout(() => {
-                        loader.classList.add('hidden');
-                        setTimeout(() => loader.remove(), 500); // Удаляем из DOM
-                    }, 2000);
-                }
-                startOnlinePing(); // Начинаем отправлять сигналы
-                updateDashboard(data);
+
+                // Запускаем экран загрузки, а после него — показываем панель
+                runLoader(() => {
+                    startOnlinePing();
+                    updateDashboard(data);
+                });
             })
             .catch(err => {
                 errorText.style.color = "#ff5f56";
@@ -164,46 +157,58 @@ document.addEventListener("DOMContentLoaded", () => {
     fetchOnlineCount(); // Сразу при загрузке
 
     // ==========================================
-    // 0. ЭКРАН ЗАГРУЗКИ (ВАШ СТАРЫЙ КОД)
+    // 0. ЭКРАН ЗАГРУЗКИ (ФУНКЦИЯ)
     // ==========================================
-    const loader = document.getElementById('loader');
-    if (loader) loader.style.display = 'none';
-    const progressFill = document.getElementById('progress-fill');
-    const loaderStatus = document.getElementById('loader-status');
-    
-    const statusTexts = [
-        "Инициализация ядра...",
-        "Проверка целостности данных...",
-        "Расшифровка архивов Renezia...",
-        "Подключение к узлу Anaconda...",
-        "Доступ разрешен."
-    ];
+    function runLoader(callback) {
+        const loader = document.getElementById('loader');
+        const progressFill = document.getElementById('progress-fill');
+        const loaderStatus = document.getElementById('loader-status');
+        
+        if (!loader) { if(callback) callback(); return; }
 
-    let progress = 0;
-    let statusIndex = 0;
+        // Показываем загрузчик
+        loader.classList.remove('hidden');
+        loader.style.display = 'flex'; // На всякий случай
 
-    const loadInterval = setInterval(() => {
-        progress += Math.floor(Math.random() * 5) + 1;
-        if (progressFill) progressFill.style.width = progress + "%";
-
-        if (progress > 20 && statusIndex === 0) { statusIndex = 1; loaderStatus.innerText = statusTexts[1]; }
-        if (progress > 50 && statusIndex === 1) { statusIndex = 2; loaderStatus.innerText = statusTexts[2]; }
-        if (progress > 80 && statusIndex === 2) { statusIndex = 3; loaderStatus.innerText = statusTexts[3]; }
-        if (progress >= 100 && statusIndex === 3) { 
-            statusIndex = 4; 
-            loaderStatus.innerText = statusTexts[4]; 
-            loaderStatus.style.color = "#27c93f"; 
+        // Сбрасываем прогресс
+        let progress = 0;
+        let statusIndex = 0;
+        if (progressFill) progressFill.style.width = '0%';
+        if (loaderStatus) {
+            loaderStatus.innerText = "Инициализация ядра...";
+            loaderStatus.style.color = "#666";
         }
 
-        if (progress >= 100) {
-            clearInterval(loadInterval);
-            setTimeout(() => {
-                loader.classList.add('hidden');
-                setTimeout(() => loader.remove(), 500);
-            }, 500);
-        }
-    }, 50);
+        const statusTexts = [
+            "Инициализация ядра...",
+            "Проверка целостности данных...",
+            "Расшифровка архивов Renezia...",
+            "Подключение к узлу Anaconda...",
+            "Доступ разрешен."
+        ];
 
+        const interval = setInterval(() => {
+            progress += Math.floor(Math.random() * 5) + 1;
+            if (progressFill) progressFill.style.width = progress + "%";
+
+            if (progress > 20 && statusIndex === 0) { statusIndex = 1; if(loaderStatus) loaderStatus.innerText = statusTexts[1]; }
+            if (progress > 50 && statusIndex === 1) { statusIndex = 2; if(loaderStatus) loaderStatus.innerText = statusTexts[2]; }
+            if (progress > 80 && statusIndex === 2) { statusIndex = 3; if(loaderStatus) loaderStatus.innerText = statusTexts[3]; }
+            if (progress >= 100 && statusIndex === 3) { 
+                statusIndex = 4; 
+                if(loaderStatus) { loaderStatus.innerText = statusTexts[4]; loaderStatus.style.color = "#27c93f"; }
+            }
+
+            if (progress >= 100) {
+                clearInterval(interval);
+                setTimeout(() => {
+                    loader.classList.add('hidden');
+                    // Не удаляем из DOM, чтобы можно было использовать снова
+                    if (callback) callback();
+                }, 800);
+            }
+        }, 50);
+    }
     // 1. ФУНКЦИЯ ПЕЧАТИ
     function typeWriter(element, text, speed, callback) {
         element.innerHTML = ""; 
