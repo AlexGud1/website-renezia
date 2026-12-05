@@ -211,6 +211,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 archiveContentArea.classList.add('hidden');
                 loreImage.src = "placeholder.png";
                 loreCaption.innerText = "Название главы или персонажа";
+            } else if (targetId === 'journal') { // <--- ДОБАВИТЬ ЭТО
+                panelHeader.innerText = "ДОСЬЕ ОПЕРАТИВНИКА";
+                panelSystem.classList.remove('hidden');
+                panelLore.classList.add('hidden');
             } else if (targetId === 'secret') {
                 panelHeader.innerText = "ЗАСЕКРЕЧЕНО";
                 panelSystem.classList.add('hidden');
