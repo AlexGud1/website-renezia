@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // АВТОРИЗАЦИЯ И ЛИЧНЫЙ КАБИНЕТ
     // ==========================================
     const BOT_API_URL = 'https://anaconda-botv2-31.onrender.com/api/verify'; 
-    const AUTH_API_URL = 'https://script.google.com/macros/s/AKfycbxwXwAjNo5wviEi07NPwOysS1dNowq4TheBL7EcW-92_apPt2qat9YdwoLqIT1H7-T4/exec'; // <--- ВСТАВЬТЕ ССЫЛКУ ИЗ APPS SCRIPT
+    const AUTH_API_URL = 'https://script.google.com/macros/s/AKfycbzcCNM702Z8C78tjEkFUfg_uHLUoQgSR7VKlYLJfMYjj7fyuxJESg1Azm6KG0nhC-U/exec'; // <--- ВСТАВЬТЕ ССЫЛКУ ИЗ APPS SCRIPT
 
     const authScreen = document.getElementById('auth-screen');
     const loginBtn = document.getElementById('login-btn');
