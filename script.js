@@ -470,52 +470,56 @@ document.addEventListener("DOMContentLoaded", () => {
     if (terminalInput) {
         terminalInput.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') {
-                const fullCommand = terminalInput.value.trim(); // Сохраняем регистр для аргументов
-                const command = fullCommand.toLowerCase();      // Для проверки самой команды
-                const args = fullCommand.split(' ').slice(1);   // Аргументы (например, имя файла)
+                const fullCommand = terminalInput.value.trim();
+                const command = fullCommand.toLowerCase();
+                const args = fullCommand.split(' ').slice(1);
 
                 terminalInput.value = ''; 
-                systemLog.innerHTML += `<br>> ${fullCommand}`;
+                
+                // Добавляем ввод пользователя НАД полем ввода
+                terminalInputArea.insertAdjacentHTML('beforebegin', `<br>> ${fullCommand}`);
 
                 if (command === 'help') {
-                    systemLog.innerHTML += `<br>[СИСТЕМА] Доступные команды: help, scan, decrypt, whoami, ls, open [файл], sudo, clear, exit.`;
+                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br>[СИСТЕМА] Доступные команды: help, scan, decrypt, whoami, ls, open [файл], sudo, clear, exit.`);
                 } else if (command === 'scan') {
-                    systemLog.innerHTML += `<br>[СЕТЬ] Сканирование портов... Обнаружено 3 открытых порта.`;
+                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br>[СЕТЬ] Сканирование портов... Обнаружено 3 открытых порта.`);
                 } else if (command === 'decrypt') {
-                    systemLog.innerHTML += `<br>[ОШИБКА] Недостаточно прав для расшифровки. Требуется ключ доступа.`;
+                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br>[ОШИБКА] Недостаточно прав для расшифровки. Требуется ключ доступа.`);
                 } else if (command === 'whoami') {
-                    systemLog.innerHTML += `<br>[СИСТЕМА] Пользователь: Agent_077<br>[СИСТЕМА] Уровень допуска: <span class="highlight">Омега</span>`;
+                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br>[СИСТЕМА] Пользователь: Agent_077<br>[СИСТЕМА] Уровень допуска: <span class="highlight">Омега</span>`);
                 } else if (command === 'ls') {
-                    systemLog.innerHTML += `<br>[АРХИВ] Доступные файлы: dir1 (Генеральный Директор), dir2 (Amnesia), dir3 (Stardust).`;
+                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br>[АРХИВ] Доступные файлы: dir1 (Генеральный Директор), dir2 (Amnesia), dir3 (Stardust).`);
                 } else if (command.startsWith('open')) {
                     const targetFile = args[0] ? args[0].toLowerCase() : null;
                     if (targetFile === 'dir1' || targetFile === 'dir2' || targetFile === 'dir3') {
-                        systemLog.innerHTML += `<br>[АРХИВ] Открытие файла ${targetFile}... Доступно во вкладке "АРХИВ СИНДИКАТА".`;
-                        // Автоматически переключаем вкладку на архив
+                        terminalInputArea.insertAdjacentHTML('beforebegin', `<br>[АРХИВ] Открытие файла ${targetFile}... Доступно во вкладке "АРХИВ СИНДИКАТА".`);
                         document.querySelector('[data-target="archive"]').click();
-                        // И открываем нужное досье
                         setTimeout(() => {
                             const fileBtn = document.querySelector(`[data-archive="${targetFile}"]`);
                             if (fileBtn) fileBtn.click();
                         }, 100);
                     } else {
-                        systemLog.innerHTML += `<br>[ОШИБКА] Файл не найден. Используйте "ls" для списка.`;
+                        terminalInputArea.insertAdjacentHTML('beforebegin', `<br>[ОШИБКА] Файл не найден. Используйте "ls" для списка.`);
                     }
                 } else if (command === 'sudo') {
-                    systemLog.innerHTML += `<br>[ОШИБКА] Отказано в доступе. Попытка эскалации привилегий зарегистрирована.`;
+                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br>[ОШИБКА] Отказано в доступе. Попытка эскалации привилегий зарегистрирована.`);
                 } else if (command === 'clear') {
+                    // Для clear просто очищаем лог, оставляя только шапку и поле ввода
                     systemLog.innerHTML = `> Подключение к терминалу "Anaconda"...<br>> Загрузка архивов корпорации "Renezia"...<br>> Доступ разрешен. Уровень допуска: <span class="highlight">Омега</span>.`;
+                    // Возвращаем поле ввода в конец
+                    systemLog.appendChild(terminalInputArea);
                 } else if (command === 'omicron') {
-                    systemLog.innerHTML += `<br>[СИСТЕМА] Активация протокола "Омикрон"...<br>[ВНИМАНИЕ] Цветовая схема изменена.`;
-                    document.body.style.filter = "hue-rotate(120deg)"; // Сдвиг цвета в красный/зеленый
-                    setTimeout(() => { document.body.style.filter = "none"; }, 5000); // Возврат через 5 сек
+                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br>[СИСТЕМА] Активация протокола "Омикрон"...<br>[ВНИМАНИЕ] Цветовая схема изменена.`);
+                    document.body.style.filter = "hue-rotate(120deg)";
+                    setTimeout(() => { document.body.style.filter = "none"; }, 5000);
                 } else if (command === 'exit') {
-                    systemLog.innerHTML += `<br>[СИСТЕМА] Выход из режима отладки...`;
+                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br>[СИСТЕМА] Выход из режима отладки...`);
                     terminalInputArea.classList.add('hidden'); 
                 } else {
-                    systemLog.innerHTML += `<br>[ОШИБКА] Неизвестная команда: ${fullCommand}`;
+                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br>[ОШИБКА] Неизвестная команда: ${fullCommand}`);
                 }
 
+                // Прокручиваем лог вниз
                 const contentDisplay = document.getElementById('display-screen');
                 contentDisplay.scrollTop = contentDisplay.scrollHeight;
             }
