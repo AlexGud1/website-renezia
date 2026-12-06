@@ -834,7 +834,8 @@ document.addEventListener("DOMContentLoaded", () => {
         { src: 'music3.mp3', name: 'Белый Фосфор' },
         { src: 'music4.mp3', name: 'Я косынку завяжу' },
         { src: 'music5.mp3', name: 'Последний герой' },
-        { src: 'music6.mp3', name: 'Эх, Америка!' }
+        { src: 'music6.mp3', name: 'Эх, Америка!' },
+        { src: 'music7.mp3', name: 'А я повыше закатаю рукава' },
     ];
 
     let currentTrackIndex = 0;
