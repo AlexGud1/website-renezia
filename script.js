@@ -831,7 +831,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const playlist = [
         { src: 'music1.mp3', name: 'Working From Home' },
         { src: 'music2.mp3', name: 'Banger' },
-        { src: 'music3.mp3', name: 'Белый Фосфор' }
+        { src: 'music3.mp3', name: 'Белый Фосфор' },
+        { src: 'music4.mp3', name: 'Я косынку завяжу' },
+        { src: 'music5.mp3', name: 'Последний герой' }
     ];
 
     let currentTrackIndex = 0;
