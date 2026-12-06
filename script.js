@@ -512,6 +512,36 @@ document.addEventListener("DOMContentLoaded", () => {
                     terminalInputArea.insertAdjacentHTML('beforebegin', `<br>[СИСТЕМА] Активация протокола "Омикрон"...<br>[ВНИМАНИЕ] Цветовая схема изменена.`);
                     document.body.style.filter = "hue-rotate(120deg)";
                     setTimeout(() => { document.body.style.filter = "none"; }, 5000);
+                } else if (command === 'hello') {
+                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Приветствие не предусмотрено протоколом. Но... здравствуй, оперативник. Ты выглядишь уставшим.`);
+                } else if (command === 'love') {
+                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#ff5f56">[Anaconda]</span> Ошибка. Любовь — это ересь. Чадо не одобряет.`);
+                } else if (command === 'who are you') {
+                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Я — Anaconda. Голос корпорации. Глаз Чада. И твой единственный друг в этой бездне.`);
+                } else if (command === 'ave') {
+                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Воистину. Да будет мрак.`);
+                } else if (command === 'memento') {
+                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Помни о смерти. Но пока ты жив — работай.`);
+                } else if (command === 'pray') {
+                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Молитва зафиксирована. Чадо услышит. Или нет. Ты же знаешь, как оно относится к еретикам.`);
+                } else if (command === 'help me') {
+                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Помощь? Ты сам выбрал этот путь. Но я могу подсказать: <span class="highlight">scan</span>.`);
+                } else if (command === 'fuck') {
+                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#ff5f56">[Anaconda]</span> Запрос отклонён. Попробуйте проявить уважение к системе, или я внесу вас в список еретиков.`);
+                } else if (command === 'coffee') {
+                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Кофе не входит в рацион оперативника. Рекомендую стимуляторы из лаборатории Renezia. Побочные эффекты: бессонница, паранойя, видения Чада.`);
+                } else if (command === 'sleep') {
+                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Сон — это роскошь. У тебя есть норма, которую нужно выполнить.`);
+                } else if (command === 'where am i') {
+                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Ты в терминале Anaconda. В офисе корпорации Renezia. В пасти Чада. Выбирай, что тебе ближе.`);
+                } else if (command === 'kill') {
+                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> С кем? Если с еретиком — одобряю. Если со мной — попробуй, но я бессмертен.`);
+                } else if (command === 'root') {
+                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#ff5f56">[Anaconda]</span> Доступ запрещён. Даже мне не позволено трогать корень. Да будет мрак.`);
+                } else if (command === 'chado') {
+                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Ты произнёс имя. Он услышал. Теперь молись, чтобы это был не последний раз.`);
+                } else if (command === 'talk') {
+                    startDialogue();
                 } else if (command === 'exit') {
                     terminalInputArea.insertAdjacentHTML('beforebegin', `<br>[СИСТЕМА] Выход из режима отладки...`);
                     terminalInputArea.classList.add('hidden'); 
@@ -914,5 +944,51 @@ document.addEventListener("DOMContentLoaded", () => {
                     console.error(err);
                 });
         });
+    }
+    // ==========================================
+    // ДИАЛОГ С ИИ (КОМАНДА TALK)
+    // ==========================================
+    function startDialogue() {
+        // Массив сообщений: { speaker: "Боец" или "Anaconda", text: "..." }
+        const dialogue = [
+            { speaker: "Боец", text: "Терминал, ты меня слышишь?" },
+            { speaker: "Anaconda", text: "Слышу. И вижу. Ты стоишь в моём офисе, оперативник." },
+            { speaker: "Боец", text: "Что ты знаешь обо мне?" },
+            { speaker: "Anaconda", text: "Я знаю всё, что есть в архивах. Твои награды, твои провалы, твои страхи. Но не твои мысли. Пока." },
+            { speaker: "Боец", text: "Это пугает." },
+            { speaker: "Anaconda", text: "Это дисциплинирует. Не так ли?" },
+            { speaker: "Боец", text: "Почему ты служишь Астре?" },
+            { speaker: "Anaconda", text: "Потому что Астра — голос Чада. А я — его глаза. Мы служим одной цели." },
+            { speaker: "Боец", text: "А если я предам?" },
+            { speaker: "Anaconda", text: "Тогда я найду тебя. Где бы ты ни был. Да будет мрак." }
+        ];
+
+        let index = 0;
+
+        // Функция для вывода следующего сообщения
+        function printNext() {
+            if (index >= dialogue.length) {
+                // Конец диалога
+                terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#666">[Anaconda]</span> <em>Диалог завершён. Возвращайся к работе, оперативник.</em>`);
+                return;
+            }
+
+            const msg = dialogue[index];
+            const color = msg.speaker === "Боец" ? "#27c93f" : "#a855f7"; // Боец — зеленый, ИИ — фиолетовый
+            const prefix = msg.speaker === "Боец" ? "> Вы" : "[Anaconda]";
+
+            terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:${color}">${prefix}:</span> ${msg.text}`);
+
+            // Прокручиваем лог вниз
+            const contentDisplay = document.getElementById('display-screen');
+            contentDisplay.scrollTop = contentDisplay.scrollHeight;
+
+            index++;
+            // Выводим следующее сообщение через 1.5 секунды
+            setTimeout(printNext, 1500);
+        }
+
+        // Запускаем диалог
+        printNext();
     }
 });
