@@ -509,9 +509,17 @@ document.addEventListener("DOMContentLoaded", () => {
                     // Возвращаем поле ввода в конец
                     systemLog.appendChild(terminalInputArea);
                 } else if (command === 'omicron') {
-                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br>[СИСТЕМА] Активация протокола "Омикрон"...<br>[ВНИМАНИЕ] Цветовая схема изменена.`);
-                    document.body.style.filter = "hue-rotate(120deg)";
-                    setTimeout(() => { document.body.style.filter = "none"; }, 5000);
+                    // Проверяем, не включен ли уже режим
+                    if (document.body.style.filter === "hue-rotate(120deg)") {
+                        // Если включен — выключаем
+                        document.body.style.filter = "none";
+                        terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Протокол "Омикрон" деактивирован. Цветовая схема восстановлена.`);
+                    } else {
+                        // Если выключен — включаем
+                        document.body.style.filter = "hue-rotate(120deg)";
+                        terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#ff5f56">[Anaconda]</span> Активация протокола "Омикрон"...<br><span style="color:#ff5f56">[ВНИМАНИЕ]</span> Цветовая схема изменена. Да будет мрак.`);
+                    }
+                }
                 } else if (command === 'hello') {
                     terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Приветствие не предусмотрено протоколом. Но... здравствуй, оперативник. Ты выглядишь уставшим.`);
                 } else if (command === 'love') {
