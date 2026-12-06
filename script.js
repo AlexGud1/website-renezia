@@ -209,20 +209,73 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }, 50);
     }
-    // 1. ФУНКЦИЯ ПЕЧАТИ
-    function typeWriter(element, text, speed, callback) {
-        element.innerHTML = ""; 
+    // 1. ФУНКЦИЯ ПЕЧАТИ (с поддержкой HTML-тегов)
+    function typeWriter(element, html, speed, callback) {
+        // Создаем временный контейнер для парсинга HTML
+        const temp = document.createElement('div');
+        temp.innerHTML = html;
+        
+        // Рекурсивно собираем текст и теги
+        const tokens = [];
+        function parseNode(node) {
+            if (node.nodeType === 3) { // Текст
+                for (let i = 0; i < node.textContent.length; i++) {
+                    tokens.push({ type: 'text', char: node.textContent[i] });
+                }
+            } else if (node.nodeType === 1) { // Тег
+                tokens.push({ type: 'tag', html: node.outerHTML.split('>')[0] + '>' });
+                // Если у тега есть дети, обрабатываем их
+                if (node.childNodes.length > 0) {
+                    for (let child of node.childNodes) {
+                        parseNode(child);
+                    }
+                    tokens.push({ type: 'tag', html: `</${node.tagName.toLowerCase()}>` });
+                }
+            }
+        }
+        parseNode(temp);
+
+        element.innerHTML = "";
         let i = 0;
         function type() {
-            if (i < text.length) {
-                element.innerHTML += text.charAt(i);
-                i++;
-                setTimeout(type, speed);
+            if (i < tokens.length) {
+                const token = tokens[i];
+                if (token.type === 'tag') {
+                    element.innerHTML += token.html;
+                    i++;
+                    type(); // Теги вставляем мгновенно
+                } else {
+                    element.innerHTML += token.char;
+                    i++;
+                    setTimeout(type, speed);
+                }
             } else if (callback) {
                 callback();
             }
         }
         type();
+    }
+    // Функция для вывода текста в терминал с эффектом печати
+    function printToTerminal(html, speed = 20) {
+        if (!terminalInputArea) return;
+        
+        // Создаем временный контейнер для нового сообщения
+        const tempDiv = document.createElement('div');
+        tempDiv.style.display = 'inline';
+        
+        // Вставляем пустой блок перед полем ввода
+        terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span class="terminal-response"></span>`);
+        
+        // Находим последний добавленный элемент
+        const responseSpan = terminalInputArea.previousElementSibling;
+        if (!responseSpan) return;
+        
+        // Запускаем печать
+        typeWriter(responseSpan, html, speed, () => {
+            // Прокручиваем лог вниз после завершения печати
+            const contentDisplay = document.getElementById('display-screen');
+            if (contentDisplay) contentDisplay.scrollTop = contentDisplay.scrollHeight;
+        });
     }
 
     // 2. ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК
@@ -324,7 +377,11 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!chapter) return;
             loreMenu.classList.add('hidden');
             loreContentArea.classList.remove('hidden');
-            loreTextContainer.innerHTML = `<h3>${chapter.title}</h3><div class="lore-text">${chapter.text}</div>`;
+                        // Очищаем контейнер
+            loreTextContainer.innerHTML = `<h3>${chapter.title}</h3><div class="lore-text" id="typewriter-target"></div>`;
+            // Запускаем печать
+            const target = document.getElementById('typewriter-target');
+            if (target) typeWriter(target, chapter.text, 15);
             loreImage.src = chapter.img;
             loreCaption.innerText = chapter.caption;
         });
@@ -372,7 +429,9 @@ document.addEventListener("DOMContentLoaded", () => {
             archiveMenu.classList.add('hidden');
             archiveContentArea.classList.remove('hidden');
             
-            archiveTextContainer.innerHTML = `<h3>${data.title}</h3><div class="lore-text">${data.text}</div>`;
+            archiveTextContainer.innerHTML = `<h3>${data.title}</h3><div class="lore-text" id="archive-typewriter-target"></div>`;
+            const archTarget = document.getElementById('archive-typewriter-target');
+            if (archTarget) typeWriter(archTarget, data.text, 15);
             
             // Показываем картинку в правой панели (используем ту же панель, что и для Лора)
             loreImage.src = data.img;
@@ -480,29 +539,29 @@ document.addEventListener("DOMContentLoaded", () => {
                 terminalInputArea.insertAdjacentHTML('beforebegin', `<br>> ${fullCommand}`);
 
                 if (command === 'help') {
-                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br>[СИСТЕМА] Доступные команды: help, scan, decrypt, whoami, ls, open [файл], sudo, clear, exit.`);
+                    printToTerminal('beforebegin', `<br>[СИСТЕМА] Доступные команды: help, scan, decrypt, whoami, ls, open [файл], sudo, clear, exit.`);
                 } else if (command === 'scan') {
-                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br>[СЕТЬ] Сканирование портов... Обнаружено 3 открытых порта.`);
+                    printToTerminal('beforebegin', `<br>[СЕТЬ] Сканирование портов... Обнаружено 3 открытых порта.`);
                 } else if (command === 'decrypt') {
-                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br>[ОШИБКА] Недостаточно прав для расшифровки. Требуется ключ доступа.`);
+                    printToTerminal('beforebegin', `<br>[ОШИБКА] Недостаточно прав для расшифровки. Требуется ключ доступа.`);
                 } else if (command === 'whoami') {
-                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br>[СИСТЕМА] Пользователь: Agent_077<br>[СИСТЕМА] Уровень допуска: <span class="highlight">Омега</span>`);
+                    printToTerminal('beforebegin', `<br>[СИСТЕМА] Пользователь: Agent_077<br>[СИСТЕМА] Уровень допуска: <span class="highlight">Омега</span>`);
                 } else if (command === 'ls') {
-                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br>[АРХИВ] Доступные файлы: dir1 (Генеральный Директор), dir2 (Amnesia), dir3 (Stardust).`);
+                    printToTerminal('beforebegin', `<br>[АРХИВ] Доступные файлы: dir1 (Генеральный Директор), dir2 (Amnesia), dir3 (Stardust).`);
                 } else if (command.startsWith('open')) {
                     const targetFile = args[0] ? args[0].toLowerCase() : null;
                     if (targetFile === 'dir1' || targetFile === 'dir2' || targetFile === 'dir3') {
-                        terminalInputArea.insertAdjacentHTML('beforebegin', `<br>[АРХИВ] Открытие файла ${targetFile}... Доступно во вкладке "АРХИВ СИНДИКАТА".`);
+                    printToTerminal('beforebegin', `<br>[АРХИВ] Открытие файла ${targetFile}... Доступно во вкладке "АРХИВ СИНДИКАТА".`);
                         document.querySelector('[data-target="archive"]').click();
                         setTimeout(() => {
                             const fileBtn = document.querySelector(`[data-archive="${targetFile}"]`);
                             if (fileBtn) fileBtn.click();
                         }, 100);
                     } else {
-                        terminalInputArea.insertAdjacentHTML('beforebegin', `<br>[ОШИБКА] Файл не найден. Используйте "ls" для списка.`);
+                    printToTerminal('beforebegin', `<br>[ОШИБКА] Файл не найден. Используйте "ls" для списка.`);
                     }
                 } else if (command === 'sudo') {
-                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br>[ОШИБКА] Отказано в доступе. Попытка эскалации привилегий зарегистрирована.`);
+                    printToTerminal('beforebegin', `<br>[ОШИБКА] Отказано в доступе. Попытка эскалации привилегий зарегистрирована.`);
                 } else if (command === 'clear') {
                     // Для clear просто очищаем лог, оставляя только шапку и поле ввода
                     systemLog.innerHTML = `> Подключение к терминалу "Anaconda"...<br>> Загрузка архивов корпорации "Renezia"...<br>> Доступ разрешен. Уровень допуска: <span class="highlight">Омега</span>.`;
@@ -513,47 +572,47 @@ document.addEventListener("DOMContentLoaded", () => {
                     if (document.body.style.filter === "hue-rotate(120deg)") {
                         // Если включен — выключаем
                         document.body.style.filter = "none";
-                        terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Протокол "Омикрон" деактивирован. Цветовая схема восстановлена.`);
+                    printToTerminal('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Протокол "Омикрон" деактивирован. Цветовая схема восстановлена.`);
                     } else {
                         // Если выключен — включаем
                         document.body.style.filter = "hue-rotate(120deg)";
-                        terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#ff5f56">[Anaconda]</span> Активация протокола "Омикрон"...<br><span style="color:#ff5f56">[ВНИМАНИЕ]</span> Цветовая схема изменена. Да будет мрак.`);
+                    printToTerminal('beforebegin', `<br><span style="color:#ff5f56">[Anaconda]</span> Активация протокола "Омикрон"...<br><span style="color:#ff5f56">[ВНИМАНИЕ]</span> Цветовая схема изменена. Да будет мрак.`);
                     }
                 } else if (command === 'hello') {
-                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Приветствие не предусмотрено протоколом. Но... здравствуй, оперативник. Ты выглядишь уставшим.`);
+                    printToTerminal('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Приветствие не предусмотрено протоколом. Но... здравствуй, оперативник. Ты выглядишь уставшим.`);
                 } else if (command === 'love') {
-                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#ff5f56">[Anaconda]</span> Ошибка. Любовь — это ересь. Чадо не одобряет.`);
+                    printToTerminal('beforebegin', `<br><span style="color:#ff5f56">[Anaconda]</span> Ошибка. Любовь — это ересь. Чадо не одобряет.`);
                 } else if (command === 'who are you') {
-                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Я — Anaconda. Голос корпорации. Глаз Чада. И твой единственный друг в этой бездне.`);
+                    printToTerminal('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Я — Anaconda. Голос корпорации. Глаз Чада. И твой единственный друг в этой бездне.`);
                 } else if (command === 'ave') {
-                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Воистину. Да будет мрак.`);
+                    printToTerminal('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Воистину. Да будет мрак.`);
                 } else if (command === 'memento') {
-                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Помни о смерти. Но пока ты жив — работай.`);
+                    printToTerminal('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Помни о смерти. Но пока ты жив — работай.`);
                 } else if (command === 'pray') {
-                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Молитва зафиксирована. Чадо услышит. Или нет. Ты же знаешь, как оно относится к еретикам.`);
+                    printToTerminal('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Молитва зафиксирована. Чадо услышит. Или нет. Ты же знаешь, как оно относится к еретикам.`);
                 } else if (command === 'help me') {
-                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Помощь? Ты сам выбрал этот путь. Но я могу подсказать: <span class="highlight">scan</span>.`);
+                    printToTerminal('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Помощь? Ты сам выбрал этот путь. Но я могу подсказать: <span class="highlight">scan</span>.`);
                 } else if (command === 'fuck') {
-                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#ff5f56">[Anaconda]</span> Запрос отклонён. Попробуйте проявить уважение к системе, или я внесу вас в список еретиков.`);
+                    printToTerminal('beforebegin', `<br><span style="color:#ff5f56">[Anaconda]</span> Запрос отклонён. Попробуйте проявить уважение к системе, или я внесу вас в список еретиков.`);
                 } else if (command === 'coffee') {
-                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Кофе не входит в рацион оперативника. Рекомендую стимуляторы из лаборатории Renezia. Побочные эффекты: бессонница, паранойя, видения Чада.`);
+                    printToTerminal('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Кофе не входит в рацион оперативника. Рекомендую стимуляторы из лаборатории Renezia. Побочные эффекты: бессонница, паранойя, видения Чада.`);
                 } else if (command === 'sleep') {
-                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Сон — это роскошь. У тебя есть норма, которую нужно выполнить.`);
+                    printToTerminal('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Сон — это роскошь. У тебя есть норма, которую нужно выполнить.`);
                 } else if (command === 'where am i') {
-                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Ты в терминале Anaconda. В офисе корпорации Renezia. В пасти Чада. Выбирай, что тебе ближе.`);
+                    printToTerminal('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Ты в терминале Anaconda. В офисе корпорации Renezia. В пасти Чада. Выбирай, что тебе ближе.`);
                 } else if (command === 'kill') {
-                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> С кем? Если с еретиком — одобряю. Если со мной — попробуй, но я бессмертен.`);
+                    printToTerminal('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> С кем? Если с еретиком — одобряю. Если со мной — попробуй, но я бессмертен.`);
                 } else if (command === 'root') {
-                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#ff5f56">[Anaconda]</span> Доступ запрещён. Даже мне не позволено трогать корень. Да будет мрак.`);
+                    printToTerminal('beforebegin', `<br><span style="color:#ff5f56">[Anaconda]</span> Доступ запрещён. Даже мне не позволено трогать корень. Да будет мрак.`);
                 } else if (command === 'chado') {
-                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Ты произнёс имя. Он услышал. Теперь молись, чтобы это был не последний раз.`);
+                    printToTerminal('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Ты произнёс имя. Он услышал. Теперь молись, чтобы это был не последний раз.`);
                 } else if (command === 'talk') {
                     startDialogue();
                 } else if (command === 'exit') {
-                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br>[СИСТЕМА] Выход из режима отладки...`);
+                    printToTerminal('beforebegin', `<br>[СИСТЕМА] Выход из режима отладки...`);
                     terminalInputArea.classList.add('hidden'); 
                 } else {
-                    terminalInputArea.insertAdjacentHTML('beforebegin', `<br>[ОШИБКА] Неизвестная команда: ${fullCommand}`);
+                    printToTerminal('beforebegin', `<br>[ОШИБКА] Неизвестная команда: ${fullCommand}`);
                 }
 
                 // Прокручиваем лог вниз
