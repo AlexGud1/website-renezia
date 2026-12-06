@@ -539,29 +539,29 @@ document.addEventListener("DOMContentLoaded", () => {
                 terminalInputArea.insertAdjacentHTML('beforebegin', `<br>> ${fullCommand}`);
 
                 if (command === 'help') {
-                    printToTerminal('beforebegin', `<br>[СИСТЕМА] Доступные команды: help, scan, decrypt, whoami, ls, open [файл], sudo, clear, exit.`);
+                    printToTerminal(`<br>[СИСТЕМА] Доступные команды: help, scan, decrypt, whoami, ls, open [файл], sudo, clear, exit.`);
                 } else if (command === 'scan') {
-                    printToTerminal('beforebegin', `<br>[СЕТЬ] Сканирование портов... Обнаружено 3 открытых порта.`);
+                    printToTerminal(`<br>[СЕТЬ] Сканирование портов... Обнаружено 3 открытых порта.`);
                 } else if (command === 'decrypt') {
-                    printToTerminal('beforebegin', `<br>[ОШИБКА] Недостаточно прав для расшифровки. Требуется ключ доступа.`);
+                    printToTerminal(`<br>[ОШИБКА] Недостаточно прав для расшифровки. Требуется ключ доступа.`);
                 } else if (command === 'whoami') {
-                    printToTerminal('beforebegin', `<br>[СИСТЕМА] Пользователь: Agent_077<br>[СИСТЕМА] Уровень допуска: <span class="highlight">Омега</span>`);
+                    printToTerminal(`<br>[СИСТЕМА] Пользователь: Agent_077<br>[СИСТЕМА] Уровень допуска: <span class="highlight">Омега</span>`);
                 } else if (command === 'ls') {
-                    printToTerminal('beforebegin', `<br>[АРХИВ] Доступные файлы: dir1 (Генеральный Директор), dir2 (Amnesia), dir3 (Stardust).`);
+                    printToTerminal(`<br>[АРХИВ] Доступные файлы: dir1 (Генеральный Директор), dir2 (Amnesia), dir3 (Stardust).`);
                 } else if (command.startsWith('open')) {
                     const targetFile = args[0] ? args[0].toLowerCase() : null;
                     if (targetFile === 'dir1' || targetFile === 'dir2' || targetFile === 'dir3') {
-                    printToTerminal('beforebegin', `<br>[АРХИВ] Открытие файла ${targetFile}... Доступно во вкладке "АРХИВ СИНДИКАТА".`);
+                    printToTerminal(`<br>[АРХИВ] Открытие файла ${targetFile}... Доступно во вкладке "АРХИВ СИНДИКАТА".`);
                         document.querySelector('[data-target="archive"]').click();
                         setTimeout(() => {
                             const fileBtn = document.querySelector(`[data-archive="${targetFile}"]`);
                             if (fileBtn) fileBtn.click();
                         }, 100);
                     } else {
-                    printToTerminal('beforebegin', `<br>[ОШИБКА] Файл не найден. Используйте "ls" для списка.`);
+                    printToTerminal(`<br>[ОШИБКА] Файл не найден. Используйте "ls" для списка.`);
                     }
                 } else if (command === 'sudo') {
-                    printToTerminal('beforebegin', `<br>[ОШИБКА] Отказано в доступе. Попытка эскалации привилегий зарегистрирована.`);
+                    printToTerminal(`<br>[ОШИБКА] Отказано в доступе. Попытка эскалации привилегий зарегистрирована.`);
                 } else if (command === 'clear') {
                     // Для clear просто очищаем лог, оставляя только шапку и поле ввода
                     systemLog.innerHTML = `> Подключение к терминалу "Anaconda"...<br>> Загрузка архивов корпорации "Renezia"...<br>> Доступ разрешен. Уровень допуска: <span class="highlight">Омега</span>.`;
@@ -572,47 +572,47 @@ document.addEventListener("DOMContentLoaded", () => {
                     if (document.body.style.filter === "hue-rotate(120deg)") {
                         // Если включен — выключаем
                         document.body.style.filter = "none";
-                    printToTerminal('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Протокол "Омикрон" деактивирован. Цветовая схема восстановлена.`);
+                    printToTerminal(`<br><span style="color:#a855f7">[Anaconda]</span> Протокол "Омикрон" деактивирован. Цветовая схема восстановлена.`);
                     } else {
                         // Если выключен — включаем
                         document.body.style.filter = "hue-rotate(120deg)";
-                    printToTerminal('beforebegin', `<br><span style="color:#ff5f56">[Anaconda]</span> Активация протокола "Омикрон"...<br><span style="color:#ff5f56">[ВНИМАНИЕ]</span> Цветовая схема изменена. Да будет мрак.`);
+                    printToTerminal(`<br><span style="color:#ff5f56">[Anaconda]</span> Активация протокола "Омикрон"...<br><span style="color:#ff5f56">[ВНИМАНИЕ]</span> Цветовая схема изменена. Да будет мрак.`);
                     }
                 } else if (command === 'hello') {
-                    printToTerminal('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Приветствие не предусмотрено протоколом. Но... здравствуй, оперативник. Ты выглядишь уставшим.`);
+                    printToTerminal(`<br><span style="color:#a855f7">[Anaconda]</span> Приветствие не предусмотрено протоколом. Но... здравствуй, оперативник. Ты выглядишь уставшим.`);
                 } else if (command === 'love') {
-                    printToTerminal('beforebegin', `<br><span style="color:#ff5f56">[Anaconda]</span> Ошибка. Любовь — это ересь. Чадо не одобряет.`);
+                    printToTerminal(`<br><span style="color:#ff5f56">[Anaconda]</span> Ошибка. Любовь — это ересь. Чадо не одобряет.`);
                 } else if (command === 'who are you') {
-                    printToTerminal('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Я — Anaconda. Голос корпорации. Глаз Чада. И твой единственный друг в этой бездне.`);
+                    printToTerminal(`<br><span style="color:#a855f7">[Anaconda]</span> Я — Anaconda. Голос корпорации. Глаз Чада. И твой единственный друг в этой бездне.`);
                 } else if (command === 'ave') {
-                    printToTerminal('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Воистину. Да будет мрак.`);
+                    printToTerminal(`<br><span style="color:#a855f7">[Anaconda]</span> Воистину. Да будет мрак.`);
                 } else if (command === 'memento') {
-                    printToTerminal('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Помни о смерти. Но пока ты жив — работай.`);
+                    printToTerminal(`<br><span style="color:#a855f7">[Anaconda]</span> Помни о смерти. Но пока ты жив — работай.`);
                 } else if (command === 'pray') {
-                    printToTerminal('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Молитва зафиксирована. Чадо услышит. Или нет. Ты же знаешь, как оно относится к еретикам.`);
+                    printToTerminal(`<br><span style="color:#a855f7">[Anaconda]</span> Молитва зафиксирована. Чадо услышит. Или нет. Ты же знаешь, как оно относится к еретикам.`);
                 } else if (command === 'help me') {
-                    printToTerminal('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Помощь? Ты сам выбрал этот путь. Но я могу подсказать: <span class="highlight">scan</span>.`);
+                    printToTerminal(`<br><span style="color:#a855f7">[Anaconda]</span> Помощь? Ты сам выбрал этот путь. Но я могу подсказать: <span class="highlight">scan</span>.`);
                 } else if (command === 'fuck') {
-                    printToTerminal('beforebegin', `<br><span style="color:#ff5f56">[Anaconda]</span> Запрос отклонён. Попробуйте проявить уважение к системе, или я внесу вас в список еретиков.`);
+                    printToTerminal(`<br><span style="color:#ff5f56">[Anaconda]</span> Запрос отклонён. Попробуйте проявить уважение к системе, или я внесу вас в список еретиков.`);
                 } else if (command === 'coffee') {
-                    printToTerminal('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Кофе не входит в рацион оперативника. Рекомендую стимуляторы из лаборатории Renezia. Побочные эффекты: бессонница, паранойя, видения Чада.`);
+                    printToTerminal(`<br><span style="color:#a855f7">[Anaconda]</span> Кофе не входит в рацион оперативника. Рекомендую стимуляторы из лаборатории Renezia. Побочные эффекты: бессонница, паранойя, видения Чада.`);
                 } else if (command === 'sleep') {
-                    printToTerminal('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Сон — это роскошь. У тебя есть норма, которую нужно выполнить.`);
+                    printToTerminal(`<br><span style="color:#a855f7">[Anaconda]</span> Сон — это роскошь. У тебя есть норма, которую нужно выполнить.`);
                 } else if (command === 'where am i') {
-                    printToTerminal('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Ты в терминале Anaconda. В офисе корпорации Renezia. В пасти Чада. Выбирай, что тебе ближе.`);
+                    printToTerminal(`<br><span style="color:#a855f7">[Anaconda]</span> Ты в терминале Anaconda. В офисе корпорации Renezia. В пасти Чада. Выбирай, что тебе ближе.`);
                 } else if (command === 'kill') {
-                    printToTerminal('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> С кем? Если с еретиком — одобряю. Если со мной — попробуй, но я бессмертен.`);
+                    printToTerminal(`<br><span style="color:#a855f7">[Anaconda]</span> С кем? Если с еретиком — одобряю. Если со мной — попробуй, но я бессмертен.`);
                 } else if (command === 'root') {
-                    printToTerminal('beforebegin', `<br><span style="color:#ff5f56">[Anaconda]</span> Доступ запрещён. Даже мне не позволено трогать корень. Да будет мрак.`);
+                    printToTerminal(`<br><span style="color:#ff5f56">[Anaconda]</span> Доступ запрещён. Даже мне не позволено трогать корень. Да будет мрак.`);
                 } else if (command === 'chado') {
-                    printToTerminal('beforebegin', `<br><span style="color:#a855f7">[Anaconda]</span> Ты произнёс имя. Он услышал. Теперь молись, чтобы это был не последний раз.`);
+                    printToTerminal(`<br><span style="color:#a855f7">[Anaconda]</span> Ты произнёс имя. Он услышал. Теперь молись, чтобы это был не последний раз.`);
                 } else if (command === 'talk') {
                     startDialogue();
                 } else if (command === 'exit') {
-                    printToTerminal('beforebegin', `<br>[СИСТЕМА] Выход из режима отладки...`);
+                    printToTerminal(`<br>[СИСТЕМА] Выход из режима отладки...`);
                     terminalInputArea.classList.add('hidden'); 
                 } else {
-                    printToTerminal('beforebegin', `<br>[ОШИБКА] Неизвестная команда: ${fullCommand}`);
+                    printToTerminal(`<br>[ОШИБКА] Неизвестная команда: ${fullCommand}`);
                 }
 
                 // Прокручиваем лог вниз
